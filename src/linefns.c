@@ -28,14 +28,6 @@ static int parse_value(const char** input, struct frac* value, int is_multiplier
 static int parse_point(const char** input, struct point* point); // consumes a point in the form (x, y) and returns 1 if it matches expectations, otherwise returns 0
 static int parse_plus_or_minus(const char** input, short* sign); // consumes a '+' or '-' and returns 1 if it matches expectations, otherwise returns 0)
 
-static struct frac make_frac(short numerator, short denominator)
-{
-	struct frac value;
-	value.n = numerator;
-	value.d = denominator;
-	return value;
-}
-
 extern void parse_line(const char* input, struct line* line)
 {
 	if (line == NULL)

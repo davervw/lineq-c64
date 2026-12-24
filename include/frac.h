@@ -20,6 +20,7 @@ struct frac
 	short d; // denominator
 };
 
+extern struct frac make_frac(short numerator, short denominator);
 extern struct frac frac_add(struct frac a, struct frac b);
 extern struct frac frac_subtract(struct frac a, struct frac b);
 extern struct frac frac_multiply(struct frac a, struct frac b);

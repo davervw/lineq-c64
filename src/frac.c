@@ -19,7 +19,7 @@
 #include "frac.h"
 #include "gcf.h"
 
-static struct frac make_frac(short numerator, short denominator)
+extern struct frac make_frac(short numerator, short denominator)
 {
 	struct frac value;
 	value.n = numerator;

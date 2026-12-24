@@ -13,14 +13,6 @@
 #define PLOT_HALF_SIZE 10
 #define PLOT_SIZE (PLOT_HALF_SIZE * 2 + 1)
 
-static struct frac make_frac(short numerator, short denominator)
-{
-	struct frac value;
-	value.n = numerator;
-	value.d = denominator;
-	return value;
-}
-
 static int frac_to_int(struct frac value)
 {
 	return value.d == 1 ? value.n : 0;
