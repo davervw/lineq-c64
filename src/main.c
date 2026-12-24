@@ -25,12 +25,12 @@ int main(void)
 	const char* type;
 	struct point point;
 
-	putchar(147);
-	puts("lineq-c64");
-	puts("Copyright(c)2026 by R. David Van Wagner");
-	puts("MIT License\n");
-	puts("github.com/davervw");
-	puts("davevw.com");
+	printf("\n");
+	printf("lineq-c64\n");
+	printf("Copyright(c)2026 by R. David Van Wagner\n");
+	printf("MIT License\n\n");
+	printf("github.com/davervw\n");
+	printf("davevw.com\n");
 
 	display_samples();
 
