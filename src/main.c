@@ -25,6 +25,13 @@ int main(void)
 	const char* type;
 	struct point point;
 
+	putchar(147);
+	puts("lineq-c64");
+	puts("Copyright(c)2026 by R. David Van Wagner");
+	puts("MIT License\n");
+	puts("github.com/davervw");
+	puts("davevw.com");
+
 	display_samples();
 
 	while (1)
