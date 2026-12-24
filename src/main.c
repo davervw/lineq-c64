@@ -70,7 +70,7 @@ int main(void)
 
 static int read_input_line(char* input, size_t input_size)
 {
-	printf("Enter a line equation or reference point (blank to quit): ");
+	printf("Line equation: ");
 	fflush(stdout);
 	if (fgets(input, (int)input_size, stdin) == NULL)
 		return 0;
