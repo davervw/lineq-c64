@@ -8,6 +8,7 @@ Enter a reference point as `(x, y)` to plot it by itself. Fractional coordinates
 
 See also
 
+* [blog entry](https://techwithdave.davevw.com/2026/12/parsing-and-plotting-algebraic-line.html)
 * [lineq-webapp](https://github.com/davervw/lineq-webapp)
 * [lineq-windows](https://github.com/davervw/lineq-windows)
 * [lineq-arduino](https://github.com/davervw/lineq-arduino)
