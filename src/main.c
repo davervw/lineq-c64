@@ -30,7 +30,7 @@ int main(void)
 	printf("Copyright(c)2026 by R. David Van Wagner\n");
 	printf("MIT License\n\n");
 	printf("github.com/davervw\n");
-	printf("davevw.com\n");
+	printf("davevw.com\n\n");
 
 	display_samples();
 
