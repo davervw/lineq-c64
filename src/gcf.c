@@ -3,6 +3,9 @@
 // lineq-windows
 // Copyright (c) 2026 by David R. Van Wagner
 // MIT License
+//
+// github.com/davervw
+// davevw.com
 
 #include <stdlib.h>
 

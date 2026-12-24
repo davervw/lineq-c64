@@ -1,11 +1,11 @@
-// plot_console_text.c
 //
-// lineq-windows
+// lineq-c64
 // Copyright (c) 2026 by David R. Van Wagner
 // MIT License
+//
+// github.com/davervw
+// davevw.com
 
-#ifndef _WIN32
-#include <math.h>
 #include <stdio.h>
 
 #include "plot_console.h"
@@ -13,40 +13,78 @@
 #define PLOT_HALF_SIZE 10
 #define PLOT_SIZE (PLOT_HALF_SIZE * 2 + 1)
 
+static struct frac make_frac(short numerator, short denominator)
+{
+	struct frac value;
+	value.n = numerator;
+	value.d = denominator;
+	return value;
+}
+
 static int frac_to_int(struct frac value)
 {
 	return value.d == 1 ? value.n : 0;
 }
 
-static int point_is_on_line(struct line line, int x, int y)
+static int frac_round(struct frac value)
 {
-	if (line.type == LINE_TYPE_POINT)
+	long numerator = value.n;
+	long denominator = value.d;
+	int sign = 1;
+
+	if (denominator < 0)
 	{
-		if (line.point.x.d == 0 || line.point.y.d == 0)
+		denominator = -denominator;
+		numerator = -numerator;
+	}
+	if (numerator < 0)
+	{
+		sign = -1;
+		numerator = -numerator;
+	}
+	return sign * (int)((numerator + denominator / 2) / denominator);
+}
+
+static int point_is_on_line(const struct line* line, int x, int y)
+{
+	struct frac ax;
+	struct frac by;
+	struct frac px;
+	struct frac py;
+	struct frac px2;
+	struct frac py2;
+	struct frac dx1;
+	struct frac dy;
+	struct frac dx;
+	struct frac left;
+	struct frac expected;
+	struct frac base_y;
+
+	if (line->type == LINE_TYPE_POINT)
+	{
+		if (line->point.x.d == 0 || line->point.y.d == 0 ||
+			frac_compare(line->point.x, make_frac(-PLOT_HALF_SIZE, 1)) < 0 ||
+			frac_compare(line->point.x, make_frac(PLOT_HALF_SIZE, 1)) > 0 ||
+			frac_compare(line->point.y, make_frac(-PLOT_HALF_SIZE, 1)) < 0 ||
+			frac_compare(line->point.y, make_frac(PLOT_HALF_SIZE, 1)) > 0)
 			return 0;
 
-		double point_x = frac_to_double(line.point.x);
-		double point_y = frac_to_double(line.point.y);
-		if (point_x < -PLOT_HALF_SIZE || point_x > PLOT_HALF_SIZE ||
-			point_y < -PLOT_HALF_SIZE || point_y > PLOT_HALF_SIZE)
-			return 0;
-
-		return lround(point_x) == x && lround(point_y) == y;
+		return frac_round(line->point.x) == x && frac_round(line->point.y) == y;
 	}
 
-	if (line.type == LINE_TYPE_STANDARD_FORM)
+	if (line->type == LINE_TYPE_STANDARD_FORM)
 	{
-		struct frac ax = frac_multiply(line.a, (struct frac) { (short)x, 1 });
-		struct frac by = frac_multiply(line.b, (struct frac) { (short)y, 1 });
-		return frac_compare(frac_add(ax, by), line.c) == 0;
+		ax = frac_multiply(line->a, make_frac((short)x, 1));
+		by = frac_multiply(line->b, make_frac((short)y, 1));
+		return frac_compare(frac_add(ax, by), line->c) == 0;
 	}
 
-	if (line.type == LINE_TYPE_TWO_POINTS)
+	if (line->type == LINE_TYPE_TWO_POINTS)
 	{
-		struct frac px = frac_reduce(line.point.x);
-		struct frac py = frac_reduce(line.point.y);
-		struct frac px2 = frac_reduce(line.point2.x);
-		struct frac py2 = frac_reduce(line.point2.y);
+		px = frac_reduce(line->point.x);
+		py = frac_reduce(line->point.y);
+		px2 = frac_reduce(line->point2.x);
+		py2 = frac_reduce(line->point2.y);
 
 		if (px.d == 1 && px.n == x && py.d == 1 && py.n == y)
 			return 1;
@@ -54,55 +92,54 @@ static int point_is_on_line(struct line line, int x, int y)
 			return 1;
 	}
 
-	if (line.type == LINE_TYPE_NONE)
+	if (line->type == LINE_TYPE_NONE)
 		return 0;
 
-	if (line.type == LINE_TYPE_TWO_POINTS)
+	if (line->type == LINE_TYPE_TWO_POINTS)
 	{
-		struct frac dx1 = frac_reduce(line.point2.x);
-		dx1 = frac_subtract(dx1, line.point.x);
+		dx1 = frac_reduce(line->point2.x);
+		dx1 = frac_subtract(dx1, line->point.x);
 		if (dx1.n == 0)
 		{
-			struct frac px = frac_reduce(line.point.x);
+			px = frac_reduce(line->point.x);
 			return px.d == 1 && px.n == x;
 		}
 
-		struct frac dy = frac_subtract(line.point2.y, line.point.y);
-		struct frac dx = frac_subtract(line.point2.x, line.point.x);
-		struct frac left = frac_multiply(dy, (struct frac) { (short)(x - frac_to_int(line.point.x)), 1 });
-		struct frac expected = frac_add(line.point.y, frac_divide(left, dx));
+		dy = frac_subtract(line->point2.y, line->point.y);
+		dx = frac_subtract(line->point2.x, line->point.x);
+		left = frac_multiply(dy, make_frac((short)(x - frac_to_int(line->point.x)), 1));
+		expected = frac_add(line->point.y, frac_divide(left, dx));
 		return expected.d == 1 && expected.n == y;
 	}
 
-	struct frac base_y;
-	if (line.type == LINE_TYPE_POINT_AND_SLOPE || line.type == LINE_TYPE_POINT_SLOPE_FORM)
-		base_y = line.point.y;
-	else
-		base_y = line.y_intercept;
-
-	struct frac dx;
-	if (line.type == LINE_TYPE_POINT_AND_SLOPE || line.type == LINE_TYPE_POINT_SLOPE_FORM)
+	if (line->type == LINE_TYPE_POINT_AND_SLOPE || line->type == LINE_TYPE_POINT_SLOPE_FORM)
 	{
-		dx = (struct frac){ (short)x, 1 };
-		dx = frac_subtract(dx, line.point.x);
+		base_y = line->point.y;
+		dx = frac_subtract(make_frac((short)x, 1), line->point.x);
 	}
 	else
 	{
-		dx = (struct frac){ (short)x, 1 };
+		base_y = line->y_intercept;
+		dx = make_frac((short)x, 1);
 	}
 
-	struct frac expected = frac_add(frac_multiply(line.slope, dx), base_y);
+	expected = frac_add(frac_multiply(line->slope, dx), base_y);
 	return expected.d == 1 && expected.n == y;
 }
 
-void plot_line(struct line line)
+void plot_line(const struct line* line)
 {
-	for (int row = 0; row < PLOT_SIZE; ++row)
+	int row;
+	int column;
+	int x;
+	int y;
+
+	for (row = 0; row < PLOT_SIZE; ++row)
 	{
-		int y = PLOT_HALF_SIZE - row;
-		for (int column = 0; column < PLOT_SIZE; ++column)
+		y = PLOT_HALF_SIZE - row;
+		for (column = 0; column < PLOT_SIZE; ++column)
 		{
-			int x = column - PLOT_HALF_SIZE;
+			x = column - PLOT_HALF_SIZE;
 
 			if (point_is_on_line(line, x, y))
 				putchar('*');
@@ -118,4 +155,3 @@ void plot_line(struct line line)
 		putchar('\n');
 	}
 }
-#endif

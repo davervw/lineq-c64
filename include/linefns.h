@@ -3,8 +3,12 @@
 // lineq-windows
 // Copyright (c) 2026 by David R. Van Wagner
 // MIT License
+//
+// github.com/davervw
+// davevw.com
 
-#pragma once
+#ifndef LINEQ_LINEFNS_H
+#define LINEQ_LINEFNS_H
 
 #include "frac.h"
 
@@ -41,8 +45,10 @@ extern "C" {
 		struct point point2;
 	};
 
-	extern struct line parse_line(const char* input);
+	extern void parse_line(const char* input, struct line* line);
 
 #ifdef __cplusplus
 }
+#endif
+
 #endif

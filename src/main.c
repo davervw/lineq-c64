@@ -1,8 +1,11 @@
 // main.c
 //
-// lineq-windows
+// lineq-c64
 // Copyright (c) 2026 by David R. Van Wagner
 // MIT License
+//
+// github.com/davervw
+// davevw.com
 
 #include <stdio.h>
 #include <string.h>
@@ -11,30 +14,35 @@
 #include "plot_console.h"
 
 static int read_input_line(char* input, size_t input_size);
-static const char* get_line_type_description(struct line line);
+static const char* get_line_type_description(const struct line* line);
 static void display_samples();
 
 int main(void)
 {
+	char input[256];
+	int input_result;
+	struct line line;
+	const char* type;
+	struct point point;
+
 	display_samples();
 
-	char input[256];
 	while (1)
 	{
-		int input_result = read_input_line(input, sizeof(input));
+		input_result = read_input_line(input, sizeof(input));
 		if (input_result == 0)
 			break;
 		if (input_result < 0)
 			continue;
 
-		struct line line = parse_line(input);
+		parse_line(input, &line);
 		if (line.type == LINE_TYPE_NONE)
 		{
 			printf("Failed to parse line: %s\n", input);
 			continue;
 		}
-		const char* type = get_line_type_description(line);
-		struct point point = line.point;
+		type = get_line_type_description(&line);
+		point = line.point;
 		printf("%s: %s point: (%s, %s)", type, input, frac_to_string(point.x), frac_to_string(point.y));
 		if (line.type != LINE_TYPE_POINT)
 		{
@@ -46,7 +54,7 @@ int main(void)
 		}
 		putchar('\n');
 
-		plot_line(line);
+		plot_line(&line);
 		putchar('\n');
 	}
 
@@ -73,23 +81,19 @@ static int read_input_line(char* input, size_t input_size)
 	return input[strspn(input, " \t")] != '\0';
 }
 
-static const const char* get_line_type_description(struct line line)
+static const char* get_line_type_description(const struct line* line)
 {
-	switch (line.type)
+	switch (line->type)
 	{
 	case LINE_TYPE_STANDARD_FORM:
 		return "standard";
-		break;
 	case LINE_TYPE_SLOPE_INTERCEPT_FORM:
 		return "slope intercept";
-		break;
 	case LINE_TYPE_POINT_SLOPE_FORM:
 	case LINE_TYPE_POINT_AND_SLOPE:
 		return "point slope";
-		break;
 	case LINE_TYPE_TWO_POINTS:
 		return "two points";
-		break;
 	case LINE_TYPE_POINT:
 		return "point for reference";
 	default:
@@ -107,11 +111,15 @@ static void display_samples()
 		"(2,2) (-1,4)",
 		"(2,2)"
 	};
+	int i;
+	struct line line;
+	const char* type;
+
 	int num_lines = sizeof(line_text) / sizeof(line_text[0]);
-	for (int i = 0; i < num_lines; ++i)
+	for (i = 0; i < num_lines; ++i)
 	{
-		struct line line = parse_line(line_text[i]);
-		const char* type = get_line_type_description(line);
+		parse_line(line_text[i], &line);
+		type = get_line_type_description(&line);
 		if (type == NULL)
 		{
 			printf("Failed to parse line: %s\n", line_text[i]);
@@ -129,7 +137,6 @@ static void display_samples()
 		putchar('\n');
 	}
 
-	struct line line = parse_line(line_text[0]);
-	plot_line(line);
-
+	parse_line(line_text[0], &line);
+	plot_line(&line);
 }

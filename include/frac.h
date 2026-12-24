@@ -3,8 +3,13 @@
 // lineq-windows
 // Copyright (c) 2026 by David R. Van Wagner
 // MIT License
+//
+// github.com/davervw
+// davevw.com
 
-#pragma once
+#ifndef LINEQ_FRAC_H
+#define LINEQ_FRAC_H
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -20,7 +25,9 @@ extern struct frac frac_subtract(struct frac a, struct frac b);
 extern struct frac frac_multiply(struct frac a, struct frac b);
 extern struct frac frac_divide(struct frac a, struct frac b);
 extern struct frac frac_reduce(struct frac a);
+#ifndef CC65_TARGET
 extern double frac_to_double(struct frac value);
+#endif
 extern int frac_from_string(const char* text, struct frac* result);
 extern const char* frac_to_string(struct frac a);
 extern void frac_common_denominator(struct frac* a, struct frac* b);
@@ -28,4 +35,6 @@ extern short frac_compare(struct frac a, struct frac b); // returns -1 if a < b,
 
 #ifdef __cplusplus
 }
+#endif
+
 #endif

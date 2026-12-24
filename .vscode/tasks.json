@@ -1,0 +1,47 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build C64 program",
+            "type": "shell",
+            "command": "/usr/bin/make",
+            "args": [
+                "lineq.prg"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "C:\\msys64\\usr\\bin\\bash.exe",
+                    "args": [
+                        "-c"
+                    ]
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run C64 program in VICE",
+            "type": "shell",
+            "command": "/c/Users/Dave/Downloads/GTK3VICE-3.10-win64/bin/x64sc.exe",
+            "args": [
+                "lineq.prg"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "C:\\msys64\\usr\\bin\\bash.exe",
+                    "args": [
+                        "-c"
+                    ]
+                }
+            },
+            "dependsOn": "Build C64 program",
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        }
+    ]
+}

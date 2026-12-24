@@ -3,28 +3,43 @@
 // lineq-windows
 // Copyright (c) 2026 by David R. Van Wagner
 // MIT License
+//
+// github.com/davervw
+// davevw.com
 
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
+#ifndef CC65_TARGET
 #include <math.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "frac.h"
 #include "gcf.h"
 
+static struct frac make_frac(short numerator, short denominator)
+{
+	struct frac value;
+	value.n = numerator;
+	value.d = denominator;
+	return value;
+}
+
+#ifndef CC65_TARGET
 extern double frac_to_double(struct frac value)
 {
 	return value.d == 0 ? NAN : (double)value.n / value.d;
 }
+#endif
 
 extern struct frac frac_add(struct frac a, struct frac b)
 {
 	a = frac_reduce(a);
 	b = frac_reduce(b);
 	frac_common_denominator(&a, &b);
-	return frac_reduce((struct frac){a.n + b.n, a.d});
+	return frac_reduce(make_frac(a.n + b.n, a.d));
 }
 
 extern struct frac frac_subtract(struct frac a, struct frac b)
@@ -32,34 +47,44 @@ extern struct frac frac_subtract(struct frac a, struct frac b)
 	a = frac_reduce(a);
 	b = frac_reduce(b);
 	frac_common_denominator(&a, &b);
-	return frac_reduce((struct frac){a.n - b.n, a.d});
+	return frac_reduce(make_frac(a.n - b.n, a.d));
 }
 
 extern struct frac frac_multiply(struct frac a, struct frac b)
 {
+	short common1;
+	short common2;
+
 	a = frac_reduce(a);
 	b = frac_reduce(b);
-	short common1 = gcf(a.n, b.d);
-	short common2 = gcf(b.n, a.d);
-	return frac_reduce((struct frac){a.n/common1 * b.n/common2, b.d/common1 * a.d/common2});
+	common1 = gcf(a.n, b.d);
+	common2 = gcf(b.n, a.d);
+	return frac_reduce(make_frac(a.n/common1 * b.n/common2, b.d/common1 * a.d/common2));
 }
 
 extern struct frac frac_divide(struct frac a, struct frac b)
 {
+	short common1;
+	short common2;
+
 	if (b.n == 0)
-		return (struct frac){0, 0};
+		return make_frac(0, 0);
 
 	a = frac_reduce(a);
 	b = frac_reduce(b);
-	short common1 = gcf(a.n, b.n);
-	short common2 = gcf(a.d, b.d);
-	return frac_reduce((struct frac){a.n/common1 * b.d/common2, b.n/common1 * a.d/common2});
+	common1 = gcf(a.n, b.n);
+	common2 = gcf(a.d, b.d);
+	return frac_reduce(make_frac(a.n/common1 * b.d/common2, b.n/common1 * a.d/common2));
 }
 
 extern struct frac frac_reduce(struct frac a)
 {
-	short common = gcf(a.n, a.d);
-	struct frac result = {a.n / common, a.d / common};
+	short common;
+	struct frac result;
+
+	common = gcf(a.n, a.d);
+	result.n = a.n / common;
+	result.d = a.d / common;
 	if (result.d < 0 && result.d != SHRT_MIN && result.n != SHRT_MIN)
 	{
 		result.n = -result.n;
@@ -94,6 +119,7 @@ extern short frac_compare(struct frac a, struct frac b)
 extern int frac_from_string(const char* text, struct frac* result)
 {
 	char* end;
+	const char* denominator_start;
 	long numerator;
 	long denominator;
 
@@ -105,7 +131,7 @@ extern int frac_from_string(const char* text, struct frac* result)
 	if (end == text || errno == ERANGE || numerator < SHRT_MIN || numerator > SHRT_MAX || *end != '/')
 		return 0;
 
-	const char* denominator_start = end + 1;
+	denominator_start = end + 1;
 	errno = 0;
 	denominator = strtol(denominator_start, &end, 10);
 	if (end == denominator_start || errno == ERANGE || denominator < SHRT_MIN || denominator > SHRT_MAX || denominator == 0)
@@ -116,7 +142,7 @@ extern int frac_from_string(const char* text, struct frac* result)
 	if (*end != '\0')
 		return 0;
 
-	*result = (struct frac){(short)numerator, (short)denominator};
+	*result = make_frac((short)numerator, (short)denominator);
 	return 1;
 }
 
